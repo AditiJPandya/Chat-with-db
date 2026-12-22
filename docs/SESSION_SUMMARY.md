@@ -1,4 +1,4 @@
-# Session Summary (for resuming in a new chat)
+﻿# Session Summary (for resuming in a new chat)
 
 **To resume:** open the folder `C:\Users\aditi\chat-with-your-db` in VS Code, start a new Claude chat there, and say:
 "Read docs/SESSION_SUMMARY.md, decision.md and docs/PLAN.md, then continue from the current status."
@@ -19,10 +19,10 @@ Windows 11, Python 3.12.10, Git 2.56, PostgreSQL 17 (service running; `psql` at 
 
 ## Status
 - Planning milestone: DONE. 12 decisions approved (see decision.md). Plan in docs/PLAN.md.
-- Viva so far: planning Q1-Q5 (user got Q1, Q3 partly; Q2, Q4, Q5 unknown, answers saved) and the .env warm-up (correct).
-- **Current: Milestone 0 (setup), Day 1.** Files created: .gitignore, .env.example, requirements.txt, src/hello_gemini.py.
-- M0 steps for the user: (1) create/activate .venv, (2) pip install -r requirements.txt, (3) psql on PATH + login, (4) get Gemini key and model name, (5) copy .env.example to .env and fill it, (6) run src/hello_gemini.py (expect "hello"), (7) git init, commit, push to GitHub (check .env/.venv are not tracked).
-- Waiting for: output of steps 3, 6, 7 (or the error). Then log M0 in LEARNING_LOG.md, ask M0 viva questions, add them to VIVA.md.
-
+- **Milestone 0 (setup): DONE (2026-12-22).** .venv + deps installed, postgres password reset (pg_hba.conf restored to scram-sha-256), .env filled (model: gemini-3.8-flash), hello_gemini.py printed "hello", pushed to https://github.com/AditiJPandya/Chat-with-db (git identity = GitHub noreply, per-repo).
+- Viva: planning Q1-Q5 and M0 Q1-Q5 done, answers saved in docs/VIVA.md. Weak spots to revisit: pg_hba trust vs scram, .env vs .env.example, noreply email, defence-in-depth layers, execution accuracy.
+- **Next: Milestone 1a (Day 2)**: create database `olist` and sql/schema.sql with PK/FK. User should download the Olist CSVs from Kaggle into data/ (git-ignored) before M1b.
+- Note: `psql` is still not on PATH; use full path `C:\Program Files\PostgreSQL\17\bin\psql.exe`.
 ## Next milestones
 M1a tables with PK/FK (Day 2), M1b load CSVs (Day 3), M2 schema extractor, M3 prompt + LLM, M4 safety layer, M5 executor + retry, M6 Streamlit, M7 test set of 25, M8 evaluation, M9 README + resume bullets. Details in docs/PLAN.md.
+
