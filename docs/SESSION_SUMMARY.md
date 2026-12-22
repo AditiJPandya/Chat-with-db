@@ -23,10 +23,12 @@ Windows 11, Python 3.12.10, Git 2.56, PostgreSQL 17 (service running; `psql` at 
 - Viva: planning Q1-Q5 and M0 Q1-Q5 done, answers saved in docs/VIVA.md. Weak spots to revisit: pg_hba trust vs scram, .env vs .env.example, noreply email, defence-in-depth layers, execution accuracy.
 - **M1a + M1b DONE (2026-12-22):** database/schema `olist`, sql/schema.sql, sql/load.sql, all 9 CSVs loaded and row counts verified. Viva for both saved.
 - **M2 DONE (2026-12-22):** src/schema.py (get_engine(user,password), get_schema_text(engine)), ~474 tokens; sqlalchemy + psycopg2-binary installed. M2 viva saved (Q2, Q3, Q5 right).
-- **Next: Milestone 3a (Day 5)**: src/llm.py (generate_sql(prompt) -> str, only file touching Gemini) + src/prompts.py. Remember the join hint products -> product_category_name_translation (no FK) and the lowercase order_status values: test in M3b.
+- **M3a DONE (2026-12-22):** src/llm.py, src/prompts.py, src/try_question.py. .env model is now gemini-3.5-flash-lite (the bigger flash models gave 503/504 all day; two API keys tried). User found: off-topic question gives SQL-shaped text; model queried information_schema (not in schema).
+- **Next: Milestone 3b (Day 6)**: try ~10 questions by hand, tune the prompt: explicit CANNOT_ANSWER outcome, lowercase order_status hint, category translation join hint, sample rows or value hints. M4 validator needs a table allowlist.
 - Note: `psql` is still not on PATH; use full path `C:\Program Files\PostgreSQL\17\bin\psql.exe`.
 ## Next milestones
 M1a tables with PK/FK (Day 2), M1b load CSVs (Day 3), M2 schema extractor, M3 prompt + LLM, M4 safety layer, M5 executor + retry, M6 Streamlit, M7 test set of 25, M8 evaluation, M9 README + resume bullets. Details in docs/PLAN.md.
+
 
 
 

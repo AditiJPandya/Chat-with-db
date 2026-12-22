@@ -141,3 +141,33 @@ _(waiting for your answers â€” write them in chat and I'll fill this in)_
 - **Q5: Right.**
 
 ---
+
+## Milestone 3a: Prompt and LLM call
+
+**Q1. System message vs user message?**
+> System message = standing rules from the developer, the same for every request (role, "return one SELECT, no explanation"). User message = this request's content (schema + question). Models weigh the system message more strongly, so rules go there.
+
+**Q2. Why temperature 0? What would higher do?**
+> Temperature controls randomness. 0 = always the most likely answer, so the same question gives the same SQL. Higher = more varied output; the same question could yield different SQL per run, and evaluation numbers would not be repeatable.
+
+**Q3. Why strip the ```sql fences?**
+> Models wrap code in markdown fences. PostgreSQL would see backticks and raise a syntax error. `clean_sql` leaves only the query.
+
+**Q4. Why is all Gemini code in `llm.py`?**
+> Replaceability: switching provider means editing one file (D4).
+
+**Q5. Gemini returns 503/504. What should a real app do?**
+> Timeout (don't hang), retry with backoff for transient errors, fall back to another model, and show a friendly error instead of crashing.
+
+### Findings from the user's own experiments
+- "What is the weather?" -> the model returned SQL-shaped text saying the schema has no weather data. Needs an explicit "cannot answer" outcome (M3b).
+- "What is a primary key?" -> the model queried `information_schema.table_constraints`, a table NOT in the schema text. A prompt rule is only a request; the validator needs a table allowlist (M4). Defence in depth again.
+
+### Your answers and feedback (2026-12-22)
+- **Q1: Not quite.** Not "well-trained": it is the developer's standing rules; the user message is the per-request content.
+- **Q2: Didn't know.** See key.
+- **Q3: Didn't know.** See key.
+- **Q4: Right.**
+- **Q5: Half right.** Fallback model (yes). Missing: timeout, retry with backoff, friendly error.
+
+---
