@@ -28,3 +28,9 @@ Plain-language record of what we did at each step and why. Read this top to bott
 - **Fix:** composite PKs are printed once as `PRIMARY KEY (a, b)`, not on each column, so the LLM doesn't think each column is unique alone.
 - **Known gap:** `products` has no FK to the category translation table, so the schema text doesn't say they join. Needs a manual hint in the prompt (M3b).
 - **Privacy:** only metadata is read, never rows.
+
+## Milestone 3a: Prompt + LLM call (2026-12-22)
+- **What:** `src/llm.py` (the only file that talks to Gemini: `generate_sql(prompt, system)`, temperature 0, strips markdown fences, 30 s timeout), `src/prompts.py` (system rules + schema + question), `src/try_question.py` (type a question, see the SQL, nothing is executed).
+- **Result:** "How many orders", "top 5 states", "revenue per category in English" all gave sensible SQL, including the translation-table join without a FK.
+- **Real-world problem:** Gemini returned 503 (overloaded) and 504 (timeout) for the big "flash" models for hours, on two different API keys. The smaller `gemini-3.5-flash-lite` answered in ~1.5 s, so `.env` now uses it. Lesson: an LLM API is a network service that can fail; always set a timeout and plan for errors (D11 retry, friendly message in the UI).
+- **Model list vs availability:** a model can appear in `models.list()` and still be overloaded (503) or gone (404, e.g. gemini-2.5-flash).
