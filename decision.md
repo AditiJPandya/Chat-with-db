@@ -1,0 +1,65 @@
+# Decision Log
+
+Every important choice is recorded here: **what** we chose, **why**, and **what we gave up**.
+Status: `PROPOSED` (waiting for you to confirm) → `DECIDED` → `CHANGED` (with a new entry).
+Being able to explain these is the most valuable part of this project in an interview.
+
+---
+
+## D1. Environment: Windows 11, Python 3.12, PostgreSQL 17 — DECIDED
+- **Found on your machine:** Python 3.12.10, Git 2.56, PostgreSQL 17 service running. `psql` is not on PATH yet.
+- **Why it matters:** no installs needed except Python libraries. We will fix `psql` in Milestone 0.
+
+## D2. Project scope: "Version 1 only" — DECIDED
+- Build exactly the 8 requirements from your brief. Nothing extra.
+- **Why:** a finished small project beats an unfinished big one. Extras go to "Future improvements" in the README.
+
+## D3. LLM sees the SCHEMA only, never table data — DECIDED
+- Sent to the LLM: table names, columns, types, primary/foreign keys (optionally 2–3 sample rows per table).
+- **Why:** privacy (real databases hold customer data), lower cost (fewer tokens), and it is the key design claim of the project.
+- **Trade-off:** the LLM can't know actual values (e.g. is order_status `'delivered'` or `'Delivered'`?). Sample rows or a "distinct values" hint for low-cardinality columns fix this. We will test whether we need them.
+
+## D4. LLM provider: Gemini — DECIDED (2026-12-22)
+- You have a Gemini key. Free tier is fine for a student project. Exact model name and SDK are chosen in M0 from Google's current docs.
+- **Watch-out:** free-tier terms may allow the provider to use prompts to improve their products. This is one more reason D3 (schema only, no data) matters.
+- **Rate limits:** free tier has requests-per-minute limits, so the evaluation script (25 questions) will need a small delay between calls.
+- **Design choice (decided now):** all LLM calls go through ONE small file `llm.py` with one function `generate_sql(prompt) -> str`. Switching provider later = editing one file.
+
+## D5. Python database library: SQLAlchemy + psycopg2 — DECIDED (approved 2026-12-22)
+- `psycopg2` is the driver (talks to PostgreSQL). `SQLAlchemy` gives us schema inspection (`inspect(engine)`) for free, which is Requirement 2, and works well with pandas.
+- **Alternative rejected:** raw psycopg2 only, because we would have to write `information_schema` queries by hand. (We may still look at `information_schema` once, to understand what SQLAlchemy does for us.)
+
+## D6. SQL validation: parse the SQL with `sqlglot`, don't use regex — DECIDED (approved 2026-12-22)
+- Reject unless: exactly ONE statement AND it is a SELECT (or WITH ... SELECT).
+- **Why not regex / "does it contain DROP"?** Regex has false positives (a column called `updated_at`) and false negatives (comments, odd casing). A parser understands structure.
+- **Defence in depth** (the validator is NOT our only protection):
+  1. Validator (parse-based)
+  2. Read-only PostgreSQL user (`GRANT SELECT` only) — even if validator fails, DB refuses writes
+  3. `statement_timeout` (e.g. 10 s)
+  4. Row limit (e.g. 1000) enforced by the app
+
+## D7. Database design: load CSVs into a `olist` schema with real PK/FK — DECIDED (approved 2026-12-22)
+- Create tables with explicit `CREATE TABLE` (typed columns, PKs, FKs), then bulk load with `COPY` or pandas.
+- **Why not just `df.to_sql()`?** It creates tables without keys. Requirement 1 asks for proper keys, and the LLM needs foreign keys to write correct JOINs.
+- **Known Olist quirks to handle:** `order_items` has a composite PK `(order_id, order_item_id)`; `order_reviews` has duplicate `review_id`s; `geolocation` has no natural unique key (probably no FK to it). We decide these in Milestone 1.
+
+## D8. Evaluation method: EXECUTION accuracy — DECIDED (approved 2026-12-22)
+- A test passes if the **result** of the LLM's SQL equals the result of our hand-written "gold" SQL (compare as sorted rows), not if the SQL text matches.
+- **Why:** many different SQL strings are correct. Comparing text would wrongly fail good answers.
+- Each failure is labelled with a reason (wrong join, wrong column, wrong date logic, blocked by validator, SQL error, ...).
+
+## D9. Front end: Streamlit; charts with `st.bar_chart` / `st.line_chart` — DECIDED (approved 2026-12-22)
+- Simple rule for charts: 2 columns, 1 text/date + 1 numeric, ≤ ~50 rows → draw a chart; otherwise table only.
+
+## D10. Secrets and data hygiene — DECIDED
+- API key and DB passwords live in `.env` (never committed). `.env.example` shows the variable names.
+- Raw CSVs are large → in `.gitignore`, README explains where to download them.
+
+## D11. Retry on SQL error: exactly once — DECIDED (approved 2026-12-22)
+- If the DB returns an error, send the LLM: question + schema + failed SQL + error message. One retry only.
+- **Why only once:** bounded cost/latency; if two tries fail, a human-readable error is more honest.
+
+## D12. Way of working — DECIDED
+- One milestone at a time; you confirm it works before the next.
+- After each milestone: viva questions → your answers → I correct/explain. Everything is saved in `docs/VIVA.md`.
+- What we did each day is saved in `docs/LEARNING_LOG.md` for revision.
