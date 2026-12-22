@@ -40,3 +40,25 @@ After each milestone: I ask questions, you answer in chat, then I correct you an
 
 ---
 <!-- Later milestones are appended below by Claude after each step -->
+
+## Milestone 0 — Setup
+
+**Q1. Why do we create a `.venv` instead of `pip install` globally?**
+> Isolation: each project gets its own library versions, so projects don't break each other, and `requirements.txt` can reproduce the exact setup on another machine.
+
+**Q2. Why did we restore `pg_hba.conf` to `scram-sha-256` after the password reset?**
+> `trust` lets anyone on the machine log in as `postgres` with no password. It was only a temporary trick to get in and set a new password. `scram-sha-256` is the secure password check (the password is never sent or stored in plain text).
+
+**Q3. Why is the real key in `.env` but not in `.env.example`? What goes wrong otherwise?**
+> `.env` is git-ignored and stays on your machine. `.env.example` is committed and public, so a real key there is published; Git history keeps it even after deletion, and others could use your quota. Fix = rotate the key.
+
+**Q4. Why did we ask the API for the model list instead of trusting a web page?**
+> Docs pages and caches go out of date or disagree. The API reports exactly which models this key can call right now.
+
+**Q5. Why set the git email to a noreply address?**
+> Commits in a public repo permanently show the author email. The noreply address keeps the real one private while GitHub still links commits to your account.
+
+### Your answers and feedback
+_(waiting for your answers — write them in chat and I'll fill this in)_
+
+---
