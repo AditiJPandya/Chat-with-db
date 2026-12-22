@@ -171,3 +171,29 @@ _(waiting for your answers â€” write them in chat and I'll fill this in)_
 - **Q5: Half right.** Fallback model (yes). Missing: timeout, retry with backoff, friendly error.
 
 ---
+
+## Milestone 3b: Prompt tuning
+
+**Q1. Repeat customers scored 0. Cause and fix?**
+> There were two IDs and the model used the wrong one: `customer_id` is generated per ORDER, so it never repeats; `customer_unique_id` identifies the person. The schema doesn't say which is which. Fixed with domain notes in the prompt (D13).
+
+**Q2. Temperature 0 still gave different answers on different runs. What does that mean for reporting accuracy?**
+> Temperature 0 is very consistent, not perfectly deterministic. One run is a sample, not a fact: run the evaluation more than once or report an approximate figure (e.g. "about 85-90%").
+
+**Q3. Four "failures" in the tuned run were not wrong SQL. Why? How to avoid in the test set?**
+> Execution matching is strict, so ambiguity creates false failures: different output columns, different value formats (month `1.0` vs `'2017-01'`), ambiguous words ("customers" = rows or people). Write each test question to name its output columns and make the gold query agree.
+
+**Q4. Does listing `order_status` values break D3?**
+> Doesn't: only 8 allowed values of one column are shared; no row data (no customer, order, price, date). Bends it: they come from database contents, not structure. Acceptable only for low-cardinality, non-sensitive columns; recorded deliberately as D13.
+
+**Q5. Why is "never query information_schema" in the prompt not enough?**
+> A prompt rule is a request, not a guarantee: the model can ignore it or be tricked by the user's text (prompt injection). The real control must be outside the model: validator with a table allowlist (M4), plus read-only user and timeout. Defence in depth.
+
+### Your answers and feedback (2026-12-22)
+- **Q1: Partly right.** Not missing: two IDs exist, the model picked the per-order one. Fixed in the prompt notes.
+- **Q2: Didn't know.** See key.
+- **Q3: Didn't know.** See key.
+- **Q4: Good start.** Needs both sides of the argument (see key).
+- **Q5: Didn't know.** See key: rules in prompts are requests, so enforce outside the model.
+
+---
