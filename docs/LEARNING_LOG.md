@@ -15,3 +15,10 @@ Plain-language record of what we did at each step and why. Read this top to bott
 - **Slip to remember:** secrets were typed into `.env.example` (the committed template). Fixed before the first commit: copied to `.env`, blanked the template, scanned staged files for the secret values.
 - **Git:** identity set per-repo with the GitHub noreply email so the real email is not in public history.
 - **Key ideas:** virtual env isolates dependencies; `.env` + `.gitignore` keep secrets local; `.env.example` documents variable names only.
+
+## Milestone 1a/1b: Database, tables, data (2026-12-22)
+- **1a:** created database `olist` and schema `olist`; `sql/schema.sql` defines 9 tables with 14 PK/FK constraints. Zip codes are TEXT (leading zeros). Composite PKs on `order_items` and `order_payments`. No FK to `geolocation`, and none from `products` to the translation table (13 products have no translation).
+- **1b:** `sql/load.sql` loads the CSVs with `\copy`, parents before children. Olist writes empty values as quoted `""`, which PostgreSQL treats as an empty string; `FORCE_NULL (cols)` turns them into NULL (`FORCE_NULL (*)` needs a newer PostgreSQL than 17).
+- **Verified:** loaded row counts equal CSV row counts for all 9 tables (counted with Python's csv module, not line counts, because review comments span lines). 99,441 orders from 2016-09 to 2018-10; `order_status` values are lowercase.
+- **Surprises:** reviews file has more lines than rows (multi-line comments); `(review_id, order_id)` is unique even though `review_id` alone is not; 2,965 orders have no delivery date.
+- Data CSVs live in `data/` (git-ignored). To rebuild: `schema.sql`, then `load.sql`.
