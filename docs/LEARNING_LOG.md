@@ -34,3 +34,10 @@ Plain-language record of what we did at each step and why. Read this top to bott
 - **Result:** "How many orders", "top 5 states", "revenue per category in English" all gave sensible SQL, including the translation-table join without a FK.
 - **Real-world problem:** Gemini returned 503 (overloaded) and 504 (timeout) for the big "flash" models for hours, on two different API keys. The smaller `gemini-3.5-flash-lite` answered in ~1.5 s, so `.env` now uses it. Lesson: an LLM API is a network service that can fail; always set a timeout and plan for errors (D11 retry, friendly message in the UI).
 - **Model list vs availability:** a model can appear in `models.list()` and still be overloaded (503) or gone (404, e.g. gemini-2.5-flash).
+
+## Milestone 3b: Prompt tuning (2026-12-22)
+- **Method:** `src/tune.py` runs 17 questions and compares the RESULT of the LLM's SQL with a hand-written gold SQL (execution match, D8). Read-only session + 10 s timeout. Throwaway; the real versions come in M4/M5/M8.
+- **Baseline:** 15/16 (+ weather answered with fake SQL). Failure: repeat customers used `customer_id`, which is per order, so the answer was 0 instead of 2,997.
+- **Tuning:** domain notes (D13), ranking rule, `CANNOT_ANSWER`, "never query system tables".
+- **Final:** 17/17. Honest caveats: only 17 questions that I (Claude) designed; two reruns of the same prompt gave different results for the ambiguous "customers" question; Gemini free tier gave 429/503/504 errors.
+- **Lessons:** (1) schema alone is not enough; data quirks need prompt notes. (2) Temperature 0 is consistent but not fully deterministic. (3) Ambiguous questions cause false failures in execution matching, so write test questions with the output columns named. (4) A prompt rule is a request, not a guarantee: the model once queried information_schema, so the validator needs an allowlist (M4).

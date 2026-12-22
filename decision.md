@@ -63,3 +63,12 @@ Being able to explain these is the most valuable part of this project in an inte
 - One milestone at a time; you confirm it works before the next.
 - After each milestone: viva questions → your answers → I correct/explain. Everything is saved in `docs/VIVA.md`.
 - What we did each day is saved in `docs/LEARNING_LOG.md` for revision.
+
+---
+
+## D13. Domain notes in the prompt, including the allowed `order_status` values — DECIDED (2026-12-22)
+- **What:** `prompts.py` has a `DOMAIN_NOTES` block with facts the schema can't show: `customer_id` is per order (use `customer_unique_id` for people), "number of customers" = distinct `customer_unique_id`, `order_status` allowed values (lowercase), revenue = `price`, and the category-translation join.
+- **Why:** with only the schema, the model got repeat-customer questions wrong (0 instead of 2,997) and was inconsistent about what "customers" means.
+- **Trade-off / bend of D3:** listing the `order_status` values sends distinct values of ONE low-cardinality enum column to the LLM. This is metadata-like, not row data (no customer, order or price is shared). D3 already allowed "distinct values hint for low-cardinality columns".
+- **Also added:** rule "which X has the most" returns the ranking value too; `CANNOT_ANSWER` for off-topic questions; never query system tables.
+- **Cost:** notes are hand-written for this dataset. A different database needs new notes (limits generality; listed in README "Limitations").
