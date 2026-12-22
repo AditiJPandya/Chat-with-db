@@ -115,3 +115,29 @@ _(waiting for your answers â€” write them in chat and I'll fill this in)_
 - **Q5: Didn't know.** See key. We test this in M3b.
 
 ---
+
+## Milestone 2: Schema extractor
+
+**Q1. What does `inspect(engine)` give us that we'd otherwise write by hand?**
+> It runs the metadata queries for us. By hand we'd query `information_schema.columns`, `table_constraints`, `key_column_usage`, etc. and join them; those differ per database. SQLAlchemy hides that, so the same code works on other databases (D5).
+
+**Q2. Why send the schema as text? What if we send nothing?**
+> The LLM only knows what's in the prompt. Without the schema it invents table/column names (hallucination) and the SQL fails or answers wrongly.
+
+**Q3. Why could the old composite-PK output mislead?**
+> Two lines marked PRIMARY KEY look like two separate unique keys. The key is the PAIR `(order_id, order_item_id)`; `order_id` alone repeats. A wrong assumption of one row per order leads to bad joins and double counting.
+
+**Q4. A question where the model struggles because of what the schema text lacks?**
+> "Top 5 product categories by revenue, in English." English names are in `product_category_name_translation`, but there is no FK from `products`, so the schema never says the two columns join. The model may return Portuguese names or guess. Fix: a manual join hint in the prompt (M3b).
+
+**Q5. Does `schema.py` break "LLM never sees data"?**
+> No. It reads only metadata (names, types, keys), never rows. (Column names themselves can be sensitive in some DBs, so the claim is "no row data leaves".)
+
+### Your answers and feedback (2026-12-22)
+- **Q1: Didn't know.** See key.
+- **Q2: Right.**
+- **Q3: Right.** Add the consequence: miscounts/double counting.
+- **Q4: Didn't know.** Key insight: dropping the FK in M1a means the model needs a prompt hint.
+- **Q5: Right.**
+
+---

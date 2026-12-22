@@ -22,3 +22,9 @@ Plain-language record of what we did at each step and why. Read this top to bott
 - **Verified:** loaded row counts equal CSV row counts for all 9 tables (counted with Python's csv module, not line counts, because review comments span lines). 99,441 orders from 2016-09 to 2018-10; `order_status` values are lowercase.
 - **Surprises:** reviews file has more lines than rows (multi-line comments); `(review_id, order_id)` is unique even though `review_id` alone is not; 2,965 orders have no delivery date.
 - Data CSVs live in `data/` (git-ignored). To rebuild: `schema.sql`, then `load.sql`.
+
+## Milestone 2: Schema extractor (2026-12-22)
+- **What:** `src/schema.py`: `get_engine(user, password)` builds a SQLAlchemy engine (URL.create escapes the password; search_path set to `olist`), `get_schema_text(engine)` turns `inspect(engine)` metadata into compact text (~474 tokens).
+- **Fix:** composite PKs are printed once as `PRIMARY KEY (a, b)`, not on each column, so the LLM doesn't think each column is unique alone.
+- **Known gap:** `products` has no FK to the category translation table, so the schema text doesn't say they join. Needs a manual hint in the prompt (M3b).
+- **Privacy:** only metadata is read, never rows.
