@@ -89,3 +89,29 @@ _(waiting for your answers â€” write them in chat and I'll fill this in)_
 - **Q5: Right idea.** Add: tells the LLM which columns to JOIN on.
 
 ---
+
+## Milestone 1b: Loading data
+
+**Q1. Why load tables in a specific order?**
+> Foreign keys: a child row (`order_items`) must point to existing parent rows (orders, products, sellers). Parents first, then children, otherwise PostgreSQL raises an FK violation.
+
+**Q2. Why `FORCE_NULL`? What happens without it?**
+> Olist writes empty values as quoted `""`. PostgreSQL reads that as an empty string, not NULL. Timestamp/number columns can't hold an empty string, so the load fails with "invalid input syntax". `FORCE_NULL (cols)` converts `""` to NULL.
+
+**Q3. Why compare with a CSV parser's row count, not the line count?**
+> Review comments contain line breaks inside quotes, so a row can span several lines. Line count gave 104,164; the true row count is 99,224. A parser understands quoting, so its count is the trustworthy one.
+
+**Q4. 2,965 orders have no delivery date: bug?**
+> Not by itself. Verify by grouping by a related column: non-delivered statuses (shipped, invoiced, canceled...) should have no delivery date. Only 8 *delivered* orders lack one; those are source-data quirks, not load errors.
+
+**Q5. All statuses are lowercase; the LLM sees only the schema. What goes wrong? Two fixes?**
+> It may write `'Delivered'` or `'DELIVERED'`, returning 0 rows with no error. Fixes: (a) include distinct values of low-cardinality columns in the prompt; (b) include 2-3 sample rows per table. (Trade-off noted in D3.)
+
+### Your answers and feedback (2026-12-22)
+- **Q1: Right direction.** Missing the reason: foreign keys.
+- **Q2: Didn't know.** See key.
+- **Q3: Didn't know.** See key.
+- **Q4: Good reasoning.** Next step: group by status to check the NULLs make sense (8 delivered orders without a date are the oddities).
+- **Q5: Didn't know.** See key. We test this in M3b.
+
+---
