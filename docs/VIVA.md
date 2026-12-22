@@ -63,3 +63,29 @@ _(waiting for your answers â€” write them in chat and I'll fill this in)_
 
 ---
 
+
+## Milestone 1a: Database and tables
+
+**Q1. Primary key vs foreign key?**
+> PK: uniquely identifies each row in its own table. FK: a column that must match an existing PK/unique value in another table; the database enforces it (no order for a non-existent customer). In the child table the FK column is usually not a key itself.
+
+**Q2. Why can't `order_id` alone be the PK of `order_items`?**
+> One order has several items, so `order_id` repeats. `(order_id, order_item_id)` is unique = composite key.
+
+**Q3. Why are zip codes `TEXT`, not `INTEGER`?**
+> They are labels, not numbers. Leading zeros (`01310`) would be lost as integers, and you never do arithmetic on them. Rule: if you wouldn't add or average it, store it as text.
+
+**Q4. Why no FK from `products` to the category translation table?**
+> Some product categories are missing from the translation table. A FK would reject valid rows during loading. Real data is messy; a constraint that rejects valid data does more harm than good.
+
+**Q5. How do FKs help the LLM?**
+> They tell the model exactly which columns join which tables (`orders.customer_id` = `customers.customer_id`), so it doesn't guess joins. Fewer guessed joins = fewer wrong queries.
+
+### Your answers and feedback (2026-12-22)
+- **Q1: Mostly right.** PK correct. Sharpen FK: must match an existing PK/unique value in another table, enforced by the DB.
+- **Q2: Right.**
+- **Q3: Didn't know.** See answer key.
+- **Q4: Didn't know.** See answer key.
+- **Q5: Right idea.** Add: tells the LLM which columns to JOIN on.
+
+---
