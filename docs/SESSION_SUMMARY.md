@@ -26,11 +26,13 @@ Windows 11, Python 3.12.10, Git 2.56, PostgreSQL 17 (service running; `psql` at 
 - **M3a DONE (2026-12-22):** src/llm.py, src/prompts.py, src/try_question.py. .env model is now gemini-3.5-flash-lite (the bigger flash models gave 503/504 all day; two API keys tried). User found: off-topic question gives SQL-shaped text; model queried information_schema (not in schema).
 - **M3b DONE (2026-12-22):** tuned prompt (DOMAIN_NOTES, CANNOT_ANSWER, ranking rule), src/tune.py harness, 17/17 on my own 17 questions (optimistic: tuned on the same questions; real number comes in M7/M8). Decision D13 added. M3b viva saved.
 - **M4 DONE (2026-12-23):** src/validator.py (sqlglot, tree walk, table allowlist), sql/create_readonly_user.sql (role olist_readonly; password in .env as DB_READONLY_PASSWORD), src/executor.py (run_query: timeout + read-only + 1000-row cap, QueryResult), 56 pytest tests (tests/). M4 viva saved (weak: all but Q1).
-- **Next: Milestone 5**: src/pipeline.py: question -> schema -> prompt -> LLM -> handle CANNOT_ANSWER -> validate -> run with the READ-ONLY engine -> DataFrame (add pandas); on DB error retry ONCE with the error message (D11); friendly errors for LLM outage (503/504/429). Add tests with a fake LLM.
+- **M5 DONE (2026-12-23):** src/pipeline.py (answer(question, schema_text, engine, llm=...) -> PipelineResult with status ok/cannot_answer/unsafe/db_error/llm_error), llm.py raises LLMError after 3 attempts on 429/503/504, 66 tests pass, try_question.py is the terminal front end (read-only user). M5 viva saved.
+- **Next: Milestone 6a (Streamlit)**: app.py: question box, generated SQL in an expander, results table, friendly messages by status, st.session_state; load schema_text once (st.cache_resource). Then M6b: auto chart rule (2 columns, 1 text/date + 1 numeric, <=50 rows).
 - Weak spots to revise: temperature/non-determinism, strict execution matching, prompt rules vs enforcement, pg_hba trust vs scram.
 - Note: `psql` is still not on PATH; use full path `C:\Program Files\PostgreSQL\17\bin\psql.exe`.
 ## Next milestones
 M1a tables with PK/FK (Day 2), M1b load CSVs (Day 3), M2 schema extractor, M3 prompt + LLM, M4 safety layer, M5 executor + retry, M6 Streamlit, M7 test set of 25, M8 evaluation, M9 README + resume bullets. Details in docs/PLAN.md.
+
 
 
 

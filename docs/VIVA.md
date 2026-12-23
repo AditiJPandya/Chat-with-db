@@ -223,3 +223,29 @@ _(waiting for your answers â€” write them in chat and I'll fill this in)_
 - **Q5: Didn't know.** See key.
 
 ---
+
+## Milestone 5: Pipeline and retry
+
+**Q1. Retry on a database error, but not on a validator rejection. Why?**
+> A database error is a mistake the model can fix when shown the message ("column does not exist"). A validator rejection is a safety decision: retrying would let the model keep trying variations until one slips past, like letting an attacker guess repeatedly. Safety rejections are final. (Gemini 503/429 errors are separate: retried inside `llm.py`.)
+
+**Q2. Why only ONE retry (D11)?**
+> Cost (more tokens), latency (the user waits), and diminishing returns: if two tries fail, an honest error message beats a third guess. Unlimited retries could also loop forever.
+
+**Q3. What does the `llm=` parameter allow in tests?**
+> A FAKE llm with scripted answers (dependency injection): tests are fast, free, don't depend on Gemini being up, and can simulate bad columns, a DROP or an outage on demand.
+
+**Q4. Why the read-only user everywhere, even for reading the schema?**
+> Least privilege, and one engine means no code path can reach the admin account even through a future bug. Reading metadata only needs read access.
+
+**Q5. What does the pipeline return for an off-topic question? Why no database access?**
+> Status `cannot_answer`, a friendly message, no SQL, empty table. It stops as soon as the model says CANNOT_ANSWER, before validation and execution, so nothing runs.
+
+### Your answers and feedback (2026-12-23)
+- **Q1: Partly right.** "Not proper" is right; the real reason is mistake-the-model-can-fix vs safety decision.
+- **Q2: Right.** Add latency and diminishing returns.
+- **Q3: Didn't know.** Fake LLM / dependency injection.
+- **Q4: Right idea.** Add: one engine, no path to admin.
+- **Q5: Partly right.** Specific status and the early stop before validation/execution.
+
+---
