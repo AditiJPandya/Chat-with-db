@@ -197,3 +197,29 @@ _(waiting for your answers â€” write them in chat and I'll fill this in)_
 - **Q5: Didn't know.** See key: rules in prompts are requests, so enforce outside the model.
 
 ---
+
+## Milestone 4: Safety layer
+
+**Q1. `WITH a AS (DELETE ... RETURNING *) SELECT * FROM a` starts with SELECT. How is it still caught?**
+> The parser builds a tree; we walk EVERY node and reject any node whose TYPE is Delete/Insert/Drop/etc. The DELETE sits inside the WITH inside the SELECT, so the walk finds it. We check node types, not words (so `deleted_at` is not blocked).
+
+**Q2. Why parse instead of searching for words? One example of each failure.**
+> False positive: a column `updated_at`, or 'DROP TABLE' inside a string literal, contains the words but is harmless. False negative: a word list misses what it didn't think of: `TRUNCATE`, `SELECT ... INTO evil`, `pg_sleep(100)`, `COPY ... PROGRAM`. A parser knows the structure ("exactly one SELECT").
+
+**Q3. "read-only" is a session setting the user could turn off. Why is the DB still safe?**
+> Because the role was granted only SELECT. PostgreSQL answers "permission denied" to any write whether the setting is on or off (tested). Least privilege: give an account only what it needs.
+
+**Q4. Six "database refuses writes" tests passed while the connection was broken. What was wrong?**
+> They only checked that SOME error occurred, and a syntax error from my own code counted. The fix: match the REASON ("read-only transaction", "permission denied") and send writes straight to PostgreSQL, bypassing our code. A test must be able to fail for the right reason.
+
+**Q5. One thing the safety layer does NOT protect against?**
+> Wrong answers (safe != correct; that is what the evaluation measures); expensive-but-legal queries (only the 10 s timeout limits them); the user can read everything in the 9 allowed tables (no per-user access control); the role can still read system catalogs (only the validator allowlist blocks that).
+
+### Your answers and feedback (2026-12-23)
+- **Q1: Half right.** Outcome right; method wrong: it checks node TYPES in a parse tree, not the word "delete".
+- **Q2: Didn't know.** See key.
+- **Q3: Didn't know.** See key (privileges, not the setting).
+- **Q4: Didn't know.** See key.
+- **Q5: Didn't know.** See key.
+
+---
