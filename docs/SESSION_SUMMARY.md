@@ -27,11 +27,13 @@ Windows 11, Python 3.12.10, Git 2.56, PostgreSQL 17 (service running; `psql` at 
 - **M3b DONE (2026-12-22):** tuned prompt (DOMAIN_NOTES, CANNOT_ANSWER, ranking rule), src/tune.py harness, 17/17 on my own 17 questions (optimistic: tuned on the same questions; real number comes in M7/M8). Decision D13 added. M3b viva saved.
 - **M4 DONE (2026-12-23):** src/validator.py (sqlglot, tree walk, table allowlist), sql/create_readonly_user.sql (role olist_readonly; password in .env as DB_READONLY_PASSWORD), src/executor.py (run_query: timeout + read-only + 1000-row cap, QueryResult), 56 pytest tests (tests/). M4 viva saved (weak: all but Q1).
 - **M5 DONE (2026-12-23):** src/pipeline.py (answer(question, schema_text, engine, llm=...) -> PipelineResult with status ok/cannot_answer/unsafe/db_error/llm_error), llm.py raises LLMError after 3 attempts on 429/503/504, 66 tests pass, try_question.py is the terminal front end (read-only user). M5 viva saved.
-- **Next: Milestone 6a (Streamlit)**: app.py: question box, generated SQL in an expander, results table, friendly messages by status, st.session_state; load schema_text once (st.cache_resource). Then M6b: auto chart rule (2 columns, 1 text/date + 1 numeric, <=50 rows).
+- **M6a DONE (2026-12-23):** app.py (Streamlit; run `.\.venv\Scripts\python.exe -m streamlit run app.py`): form, table, SQL expander, status messages, cache_resource + session_state. Tested with AppTest and a health check. M6a viva saved.
+- **Next: Milestone 6b**: auto chart per D9 (2 columns, 1 text/date + 1 numeric, <=50 rows -> st.bar_chart / st.line_chart, else table only), chart-rule unit tests, friendlier errors, example questions. Then M7 (25-question test set with gold SQL; name output columns in each question!), M8 (src/run_eval or eval/run_eval.py), M9 (README + 3 resume bullets).
 - Weak spots to revise: temperature/non-determinism, strict execution matching, prompt rules vs enforcement, pg_hba trust vs scram.
 - Note: `psql` is still not on PATH; use full path `C:\Program Files\PostgreSQL\17\bin\psql.exe`.
 ## Next milestones
 M1a tables with PK/FK (Day 2), M1b load CSVs (Day 3), M2 schema extractor, M3 prompt + LLM, M4 safety layer, M5 executor + retry, M6 Streamlit, M7 test set of 25, M8 evaluation, M9 README + resume bullets. Details in docs/PLAN.md.
+
 
 
 

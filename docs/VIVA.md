@@ -249,3 +249,25 @@ _(waiting for your answers â€” write them in chat and I'll fill this in)_
 - **Q5: Partly right.** Specific status and the early stop before validation/execution.
 
 ---
+
+## Milestone 6a: Streamlit basics
+
+**Q1. Why `st.cache_resource` for the engine and schema?**
+> Streamlit reruns the whole script on every interaction. Connecting and reading the schema each time would be slow and wasteful; cache_resource runs it once and reuses the result.
+
+**Q2. What does `st.session_state` do? What goes wrong without it?**
+> It is a dictionary that survives reruns. We keep the LAST ANSWER in it (the schema lives in cache_resource). Without it the answer is an ordinary variable: any later interaction reruns the script and the answer disappears.
+
+**Q3. Why show the generated SQL?**
+> The model can be wrong and the SQL is the only way to check what was really asked of the database: trust and transparency, catching wrong joins/filters, debugging and demos.
+
+**Q4. Why catch the startup connection error and show a short message?**
+> A stack trace is not actionable and can expose internals (host, user names). A clear message ("Is PostgreSQL running?") tells the user what to try.
+
+### Your answers and feedback (2026-12-23)
+- **Q1: Right.**
+- **Q2: Partly right.** session_state holds the last answer, not the schema; without it the answer vanishes on the next rerun.
+- **Q3: Partly right.** Beyond table names: verify, trust, debug.
+- **Q4: Not quite.** Not "trained for errors": a friendly, non-leaking message instead of a stack trace.
+
+---
