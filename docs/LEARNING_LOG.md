@@ -95,3 +95,8 @@ Plain-language record of what we did at each step and why. Read this top to bott
 - **Prompt round and result:** see D15. After: main 100% (no regression), stress 100% (fitted, so optimistic).
 - **Resume number (honest):** about 95% (35.3/37 mean over 3 runs) execution accuracy before the stress-driven fix, on 37 questions across easy/medium/hard.
 - **Tests in repo:** 90 passing.
+
+## Milestone 9: README and resume bullets (2026-12-23)
+- **README.md:** one-line pitch, architecture diagram, the 4 safety layers (table), results with the honest numbers and caveats, setup in the right order (Kaggle data, `.env`, schema, load, read-only user), run commands, layout, decisions, limitations, future work.
+- **docs/RESUME_BULLETS.md:** 3 bullets using only verified numbers (95.5% over 37 questions, 90 tests, ~1.55M rows, 15 decisions), what can and cannot be claimed, and a 30-second pitch.
+- **Facts checked against the repo before writing:** test count (90), env variable names (9), file list, row count (sum of the 9 loaded tables = 1,550,922; earlier I had said 1.7M, which was wrong).

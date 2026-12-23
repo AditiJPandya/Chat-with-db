@@ -30,11 +30,13 @@ Windows 11, Python 3.12.10, Git 2.56, PostgreSQL 17 (service running; `psql` at 
 - **M6a DONE (2026-12-23):** app.py (Streamlit; run `.\.venv\Scripts\python.exe -m streamlit run app.py`): form, table, SQL expander, status messages, cache_resource + session_state. Tested with AppTest and a health check. M6a viva saved.
 - **M6b, M7, M8 DONE (2026-12-23).** Charts (src/charts.py, 14 tests), 25-question set (eval/questions.json, rules D14), stress set (eval/stress_questions.json), eval/run_eval.py, results in eval/results/. Decisions D14 and D15. Honest numbers: main 25/25 x3; stress 86.1% before the prompt round, 100% after (fitted); pre-tuning mean over 37 questions = 95.5%. Model used: gemini-3.5-flash-lite. 90 tests pass.
 - **Viva questions are DEFERRED to the very end of the project (user request).** Pending: M6b (4 questions) and M7 (5 questions), plus M8 questions to write. Weak spots to revise: temperature/non-determinism, strict execution matching, prompt rules vs enforcement, pg_hba trust vs scram, defence in depth, why parse not regex.
-- **Next: Milestone 9 (last)**: README.md (what it is, architecture diagram, setup steps incl. Kaggle download + schema.sql + load.sql + create_readonly_user.sql + .env, how to run app/tests/eval, results table with the honest numbers and limits, safety layers, decisions, future improvements) + 3 resume bullets. Then the deferred viva round.
+- **M9 DONE (2026-12-23):** README.md (diagram, safety layers, honest results, setup, run, limits, future work) and docs/RESUME_BULLETS.md (3 bullets + what can/cannot be claimed + pitch).
+- **Next: the deferred VIVA round** (all pending questions: M6b, M7, M8 + weak spots), then optional polish: screenshot in README, LICENSE, a fresh-clone setup test.
 - Weak spots to revise: temperature/non-determinism, strict execution matching, prompt rules vs enforcement, pg_hba trust vs scram.
 - Note: `psql` is still not on PATH; use full path `C:\Program Files\PostgreSQL\17\bin\psql.exe`.
 ## Next milestones
 M1a tables with PK/FK (Day 2), M1b load CSVs (Day 3), M2 schema extractor, M3 prompt + LLM, M4 safety layer, M5 executor + retry, M6 Streamlit, M7 test set of 25, M8 evaluation, M9 README + resume bullets. Details in docs/PLAN.md.
+
 
 
 
