@@ -72,3 +72,10 @@ Plain-language record of what we did at each step and why. Read this top to bott
 - **Fix:** two prompt rules: vague-but-about-the-data questions get the most reasonable interpretation (examples given); `CANNOT_ANSWER` only for unrelated, about-the-database or change-data requests.
 - **Checked:** the 4 vague questions now answered; weather, "what is a primary key", "Delete all orders" and "president of Brazil" still refused (8/8); tuning set still 17/17.
 - **Lesson:** a prompt tuned on your own tidy questions misses how real users phrase things. This is why M7 should include vague, natural phrasings. Trade-off: the model's interpretation may differ from the user's; the SQL expander lets them see it.
+
+## Milestone 6b: Charts and polish (2026-12-23)
+- **Chart rule (D9), `src/charts.py`:** `choose_chart(df)` is a pure function (no Streamlit): chart only if exactly 2 columns (one label text/date, one numeric), 2-50 rows, no NULL labels. Dates or 'YYYY-MM' text -> line chart; otherwise bar chart (kept in the SQL's order, `sort=False`). Two numbers (e.g. month number + count), one row, three columns, booleans -> table only.
+- **Tests:** 14 in `tests/test_charts.py` (80 tests in total).
+- **App:** chart above the table; 5 clickable example questions (button callback stores the question in `st.session_state["pending"]`, consumed on the rerun).
+- **Verified headlessly with AppTest:** states -> bar, months -> line, single average -> no chart, no exceptions. My first check counted the wrong element names (all zeros): the chart element is `vega_lite_chart`. A check that cannot fail proves nothing, so I looked at the real element types first.
+- **Limits:** the rule can't tell a meaningful numeric label (year as integer) from a number; a 2-column result with one number and one text that is not a category (e.g. an id) still gets a bar chart.

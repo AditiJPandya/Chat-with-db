@@ -12,6 +12,7 @@ from dotenv import load_dotenv
 sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 load_dotenv(Path(__file__).resolve().parent / ".env")
 
+from charts import choose_chart  # noqa: E402
 from pipeline import CANNOT, DB_ERROR, LLM_ERROR, OK, UNSAFE, answer  # noqa: E402
 from schema import get_engine, get_schema_text  # noqa: E402
 
@@ -38,6 +39,19 @@ except Exception as exc:  # noqa: BLE001 (show a friendly message, not a stack t
     st.caption(f"Details: {type(exc).__name__}")
     st.stop()
 
+EXAMPLES = [
+    "How many orders are there?",
+    "Which 5 states have the most customers? Give the state and the number of customers.",
+    "What are the top 5 product categories by revenue, in English?",
+    "How many orders were placed in each month of 2017?",
+    "What is the average review score?",
+]
+
+
+def pick_example(text: str):  # button callback: runs BEFORE the script reruns
+    st.session_state["pending"] = text
+
+
 with st.form("ask"):  # a form lets Enter submit and avoids a rerun on every keystroke
     question = st.text_input(
         "Your question",
@@ -45,10 +59,16 @@ with st.form("ask"):  # a form lets Enter submit and avoids a rerun on every key
     )
     submitted = st.form_submit_button("Ask")
 
-if submitted and question.strip():
+st.caption("Or try an example:")
+for example in EXAMPLES:
+    st.button(example, on_click=pick_example, args=(example,), key=f"ex_{example}")
+
+pending = st.session_state.pop("pending", None)
+to_ask = pending or (question.strip() if submitted else "")
+if to_ask:
     with st.spinner("Thinking..."):
         # session_state survives reruns, so the answer stays on screen
-        st.session_state["result"] = answer(question.strip(), schema_text, engine)
+        st.session_state["result"] = answer(to_ask, schema_text, engine)
 
 result = st.session_state.get("result")
 if result is not None:
@@ -58,6 +78,11 @@ if result is not None:
         if result.data.empty:
             st.info(result.message)
         else:
+            choice = choose_chart(result.data)  # None means: table only (rule in src/charts.py)
+            if choice is not None and choice.kind == "line":
+                st.line_chart(result.data, x=choice.x, y=choice.y)
+            elif choice is not None:
+                st.bar_chart(result.data, x=choice.x, y=choice.y, sort=False)  # keep the SQL's order
             st.dataframe(result.data, width="stretch", hide_index=True)
             st.caption(f"{len(result.data)} row(s)")
             if result.truncated:
