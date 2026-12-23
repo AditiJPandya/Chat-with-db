@@ -72,3 +72,14 @@ Being able to explain these is the most valuable part of this project in an inte
 - **Trade-off / bend of D3:** listing the `order_status` values sends distinct values of ONE low-cardinality enum column to the LLM. This is metadata-like, not row data (no customer, order or price is shared). D3 already allowed "distinct values hint for low-cardinality columns".
 - **Also added:** rule "which X has the most" returns the ranking value too; `CANNOT_ANSWER` for off-topic questions; never query system tables.
 - **Cost:** notes are hand-written for this dataset. A different database needs new notes (limits generality; listed in README "Limitations").
+
+---
+
+## D14. How the test set is scored (fixed BEFORE the first run) — DECIDED (2026-12-23)
+- **Test set:** `eval/questions.json`, 25 questions (10 easy / 10 medium / 5 hard), each with a gold SQL checked against the database. Written fresh: none of the 17 prompt-tuning questions are reused.
+- **Pass rule (execution accuracy, D8):** run the model's SQL and the gold SQL with the read-only user; they match if the SETS of rows are equal as multisets: row order ignored, column names ignored, column order and count matter; all numbers (int, float, Decimal) are compared as floats rounded to 2 decimals.
+- **Every failure gets one label:** wrong_result, sql_error (after the retry), blocked_by_validator, refused (cannot_answer), llm_error (service down: re-run, not counted as the model's fault).
+- **Reporting:** overall %, per difficulty, and a split by the `notes` flag. `notes: true` marks 9 questions that depend on knowledge we put in the prompt (status values, "customers" = unique people, the English category join); the split shows how much of the score comes from hand-written prompt notes.
+- **Non-determinism:** the model is not fully deterministic even at temperature 0, so run the full set 3 times and report the mean and the range, not one lucky run.
+- **Rules about the rules:** the questions and gold SQL are not changed after seeing model results, except to fix a proven gold-query bug (recorded here). The prompt may be improved once after the first run (plan, M8), then the second result is reported next to the first.
+- **Known limitations:** 25 questions is a small sample (one question = 4 points); the questions were written by the assistant and the learner, not by independent users; H03 averages over reviews, not over orders (an order with two reviews counts twice).

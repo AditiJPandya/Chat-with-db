@@ -79,3 +79,9 @@ Plain-language record of what we did at each step and why. Read this top to bott
 - **App:** chart above the table; 5 clickable example questions (button callback stores the question in `st.session_state["pending"]`, consumed on the rerun).
 - **Verified headlessly with AppTest:** states -> bar, months -> line, single average -> no chart, no exceptions. My first check counted the wrong element names (all zeros): the chart element is `vega_lite_chart`. A check that cannot fail proves nothing, so I looked at the real element types first.
 - **Limits:** the rule can't tell a meaningful numeric label (year as integer) from a number; a 2-column result with one number and one text that is not a category (e.g. an id) still gets a bar chart.
+
+## Milestone 7: Test set (2026-12-23)
+- **What:** `eval/questions.json` (25 questions: 10 easy, 10 medium, 5 hard, each with `id`, `difficulty`, `notes` flag, `question`, `gold_sql`) and `eval/check_gold.py` (runs every gold query with the read-only user and prints a short result).
+- **Method:** each question names its output ("Return one number", "the seller_id and the total price") to avoid the false failures we saw in M3b; fresh questions, none from the tuning set; every gold query run and eyeballed; tie check at every top-N cutoff (no ties).
+- **Scoring rules:** fixed before any run, in decision D14 (set-of-rows match, numbers rounded to 2 decimals, labelled failures, three runs, honest split by `notes`).
+- **Honesty:** 9 questions depend on prompt notes (flag `notes: true`); sample is small; questions are not from independent users.
