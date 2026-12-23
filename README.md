@@ -140,3 +140,7 @@ execution accuracy over SQL-text matching (D8); exactly one retry (D11); fixed s
 Follow-up questions with conversation memory, a one-line explanation of how the model interpreted a vague question, query cost estimation
 before running (`EXPLAIN`), few-shot examples chosen by similarity to the question, a larger evaluation set written by independent users,
 comparison across several models, and deployment (Docker).
+
+## License
+
+MIT. See [LICENSE](LICENSE).
