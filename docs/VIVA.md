@@ -271,3 +271,40 @@ _(waiting for your answers â€” write them in chat and I'll fill this in)_
 - **Q4: Not quite.** Not "trained for errors": a friendly, non-leaking message instead of a stack trace.
 
 ---
+
+---
+
+## Milestone 6b: Charts (answer key; you said "idk", so these are the model answers)
+
+1. **Why a chart only for some results?** A chart is only honest when the shape of the data fits one: one label column plus one number column. A chart of 8 columns, or of one single number, misleads or says nothing. A wrong chart is worse than no chart.
+2. **Two "table only" conditions.** Any of: not exactly 2 columns; no numeric column; fewer than 2 or more than 50 rows; NULL labels; all-null numbers.
+3. **Why is the chart rule a pure function?** `choose_chart(df)` takes data and returns a decision; it touches no Streamlit, no database and no LLM. So it can be unit-tested with plain DataFrames (14 tests) without opening a browser.
+4. **Why did the first check count 0?** My test looked for the wrong element name. Streamlit's chart element is `vega_lite_chart`. The test passed vacuously because it counted something that never exists. Lesson: a test that cannot fail proves nothing; check it can fail.
+
+## Milestone 7: Test set (answer key)
+
+1. **Fresh vs reused questions?** Reused questions (the 17 used while tuning the prompt) are *fitted*: the prompt was shaped by them, so the score is optimistic. Fresh questions that were never used for tuning measure real, held-out accuracy.
+2. **What does the `notes` flag measure?** It marks the 8 questions that can only be answered correctly because of the domain notes in the prompt (for example `customer_unique_id`). It shows how much accuracy depends on hand-written hints rather than on the schema alone.
+3. **When is ignoring row order wrong?** When the question asks for an ordering ("top 5 by revenue", "newest first"). Then the same rows in a different order is a wrong answer. For unordered questions, order is arbitrary, so we compare as multisets.
+4. **Why tie checks at top-N cutoffs?** If rank 5 and rank 6 have equal values, "top 5" has more than one correct answer, and the gold SQL would randomly disagree with a correct model answer. I checked that no ties sit at any cutoff.
+5. **Why 3 runs?** Even at `temperature=0` the model is consistent but not fully deterministic. One run can be lucky; 3 runs give a mean and a range.
+
+## Milestone 8: Evaluation (answer key)
+
+1. **Why distrust 25/25?** A perfect score on easy, assistant-written questions probably means the test is too easy (ceiling effect), not that the system is perfect. It cannot show weaknesses.
+2. **Fitted vs held-out?** Fitted = questions that shaped the prompt (score inflated). Held-out = never used for tuning (honest). After the prompt fix, the stress set 12/12 is fitted, because the fix was written from its failures. The 25 held-out questions staying 25/25 shows no regression.
+3. **What did the negative control prove?** I fed the scorer 9 deliberately wrong answers and it flagged all 9. So a pass means something: the scorer can fail.
+4. **The `True == 1.0` bug.** In Python `True == 1` is true, so a boolean answer and the number 1 were counted as equal. A test found it. Fix: tag booleans as `("bool", v)` before comparing.
+5. **Which number can you claim?** 95.5% mean over 37 questions, 3 runs each, before the fix round. Not "100%". Limits: small sample, questions written by the assistant, one model.
+
+## Weak spots (answer key)
+
+- **Temperature / non-determinism:** `temperature=0` makes the model pick the most likely token every time, so output is very consistent, but GPU arithmetic and server changes can still vary it. Never assume identical output.
+- **Strict result matching:** we compare *results*, not SQL text, because many different SQLs are correct. Numbers are rounded to 2 decimals. Strict = same rows, same values.
+- **Prompt rules vs enforcement:** a prompt rule ("only SELECT") is a request, and the model can ignore it or be tricked. Enforcement (validator, read-only role) cannot be argued with. Never rely on the prompt for security.
+- **`trust` vs `scram-sha-256` in pg_hba.conf:** `trust` lets anyone connect without a password, so I set it only temporarily to reset the password, then restored `scram-sha-256` (password hashed, never sent in clear).
+- **Defence in depth:** several independent layers (validator, read-only role, timeout, row cap), so one failing does not break security. Tested: with the validator bypassed, PostgreSQL itself still refuses writes.
+- **Why parse, not regex:** a regex can be fooled by a comment, a string, or a `DELETE` hidden in a CTE. A parser (sqlglot) builds the real tree, and we walk every node.
+- **`.env` vs `.env.example`:** `.env` holds real secrets and is git-ignored. `.env.example` is the committed template with blank values, so others know which variables to set.
+- **noreply email:** commits carry a public email; the GitHub noreply address keeps the real one private.
+
