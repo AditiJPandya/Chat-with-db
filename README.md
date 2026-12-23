@@ -7,6 +7,8 @@ Built with Python, PostgreSQL, SQLAlchemy, `sqlglot`, Google Gemini and Streamli
 > **Privacy by design:** the LLM sees only the table *structure* (names, types, keys), never the rows.
 > **Safety by design:** the model's SQL is never trusted. Four independent layers stand between it and your data.
 
+![The app answering "What are the top 5 product categories by revenue?" with a bar chart, a table and the SQL](docs/screenshot.png)
+
 **Example questions:** "Which 5 states have the most customers?", "How many orders were placed in each month of 2017?",
 "What are the top 5 product categories by revenue, in English?"
 
