@@ -64,3 +64,11 @@ Plain-language record of what we did at each step and why. Read this top to bott
 - **Startup failure:** if PostgreSQL is down, the app shows "Could not connect to the database" and stops instead of a stack trace.
 - **Tested without a browser:** Streamlit's `AppTest` ran a real question (5-row table, SQL expander) and the off-topic question (info box, no table); the real server answered `/_stcore/health` with 200.
 - **Run it:** `.\.venv\Scripts\streamlit run app.py` (or `python -m streamlit run app.py`) from the project root.
+
+## Fix found by real use: over-strict refusals (2026-12-23)
+- **Symptom:** in the Streamlit app, some questions got "I can only answer questions about the Olist data".
+- **Probe:** 14 natural questions through the real pipeline: 4 were refused: "who are the best sellers", "how is the business doing", "tell me about orders", "are customers happy". All are about the data but vague.
+- **Cause:** the prompt allowed `CANNOT_ANSWER` for anything the model was unsure about.
+- **Fix:** two prompt rules: vague-but-about-the-data questions get the most reasonable interpretation (examples given); `CANNOT_ANSWER` only for unrelated, about-the-database or change-data requests.
+- **Checked:** the 4 vague questions now answered; weather, "what is a primary key", "Delete all orders" and "president of Brazil" still refused (8/8); tuning set still 17/17.
+- **Lesson:** a prompt tuned on your own tidy questions misses how real users phrase things. This is why M7 should include vague, natural phrasings. Trade-off: the model's interpretation may differ from the user's; the SQL expander lets them see it.

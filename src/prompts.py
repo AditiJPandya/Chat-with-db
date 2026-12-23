@@ -14,8 +14,14 @@ Rules:
 - Use the join columns shown by the arrows (->) in the schema.
 - If the question asks "which X has the most/highest ...", also return the value
   used for ranking (for example the count) as a second column.
-- If the question cannot be answered from this schema (off-topic, or about the
-  database itself), return exactly {CANNOT_ANSWER} and nothing else.
+- If the question is vague but about this data, do NOT refuse: pick the most
+  reasonable interpretation and write the query. For example "best sellers" = most
+  items sold, "are customers happy" = average review score, "how is the business
+  doing" = number of orders and total revenue, "tell me about orders" = orders per
+  status.
+- Return exactly {CANNOT_ANSWER} and nothing else ONLY when the question has nothing
+  to do with this data (for example weather, general knowledge) or asks about the
+  database itself (its tables, keys or system catalogs) or asks to change data.
 """
 
 # Facts about the Olist data that the schema alone cannot show.
