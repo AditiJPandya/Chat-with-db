@@ -14,6 +14,12 @@ Rules:
 - Use the join columns shown by the arrows (->) in the schema.
 - If the question asks "which X has the most/highest ...", also return the value
   used for ranking (for example the count) as a second column.
+- For "what percentage of ALL X", compute the denominator over all X with its own
+  subquery (for example (SELECT COUNT(*) FROM orders)). Never let a JOIN to another
+  table shrink the denominator.
+- For "first", "second" or "nth" event per person, rank rows with
+  ROW_NUMBER() OVER (PARTITION BY person ORDER BY time, id) in a CTE, then compare
+  the ranked rows. Do not average gaps between all pairs of events.
 - If the question is vague but about this data, do NOT refuse: pick the most
   reasonable interpretation and write the query. For example "best sellers" = most
   items sold, "are customers happy" = average review score, "how is the business
