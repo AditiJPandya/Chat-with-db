@@ -49,3 +49,11 @@ Plain-language record of what we did at each step and why. Read this top to bott
 - **Tests:** 56 pytest tests: 13 good SQL accepted (including `updated_at` column and 'DROP' inside a string), 30 attacks rejected for the intended reason, 13 database-level tests.
 - **Lessons:** (1) checking the statement type alone is not enough: a SELECT can hide a DELETE. (2) A test that only says "some error happened" can pass for the wrong reason; match the reason. I had 6 false-passing tests until I did. (3) `default_transaction_read_only` is a session setting the user could switch off, so the real protection is that the role has only SELECT privilege (tested). (4) Layers are independent: validator, DB privileges, read-only flag, timeout, row cap.
 - **Known limits:** the role can still read PostgreSQL's system catalogs (the allowlist in the validator is what stops that); a legal but expensive SELECT is only stopped by the 10 s timeout; the validator does not check that the SQL is *correct*, only that it is *safe*.
+
+## Milestone 5: Pipeline + retry (2026-12-23)
+- **What:** `src/pipeline.py`: `answer(question, schema_text, engine, llm=generate_sql) -> PipelineResult` (status ok / cannot_answer / unsafe / db_error / llm_error, friendly message, SQL, DataFrame, truncated and retried flags).
+- **Flow:** LLM -> `CANNOT_ANSWER`? -> validate -> run (read-only user) -> on a DATABASE error, ONE retry with the failed SQL + error message in the prompt (D11); the retry SQL is validated too. Validator rejections are never retried.
+- **llm.py:** now raises its own `LLMError` (friendly text) after 3 attempts at temporary 429/503/504; the pipeline never imports Gemini classes (D4).
+- **Tests:** `tests/test_pipeline.py`, 10 tests with a FAKE llm (scripted answers): happy path, Decimal->float, CANNOT_ANSWER skips the DB, unsafe not retried, retry succeeds, exactly one retry, retry also validated, LLM outage reported, empty result, 1000-row cap. Total 66 tests.
+- **Design points:** the app uses only the READ-ONLY user (also in try_question.py and tune.py); dependency injection (`llm=` parameter) makes the pipeline testable without Gemini.
+- **Real run:** states / revenue-by-category correct; weather and "Delete all orders" both answered CANNOT_ANSWER by the model.

@@ -85,7 +85,7 @@ def ask_llm(prompt):
 
 
 def main():
-    engine = get_engine(os.environ["DB_ADMIN_USER"], os.environ["DB_ADMIN_PASSWORD"])
+    engine = get_engine(os.environ["DB_READONLY_USER"], os.environ["DB_READONLY_PASSWORD"])
     schema_text = get_schema_text(engine)
     passed = 0
     scored = 0
@@ -111,4 +111,5 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
 

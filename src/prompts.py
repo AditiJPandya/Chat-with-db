@@ -37,3 +37,12 @@ DOMAIN_NOTES = """Notes about this data:
 def build_prompt(schema_text: str, question: str) -> str:
     """The user message: schema, domain notes, then the question."""
     return f"Database schema:\n\n{schema_text}\n\n{DOMAIN_NOTES}\nQuestion: {question}\n\nSQL:"
+
+
+def build_retry_prompt(schema_text: str, question: str, failed_sql: str, error: str) -> str:
+    """Second attempt after a database error (D11): show the model its own mistake."""
+    return (
+        f"Database schema:\n\n{schema_text}\n\n{DOMAIN_NOTES}\nQuestion: {question}\n\n"
+        f"Your previous SQL failed.\nSQL:\n{failed_sql}\nDatabase error:\n{error}\n\n"
+        "Write a corrected SQL query that follows all the rules.\n\nSQL:"
+    )
