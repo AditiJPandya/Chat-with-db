@@ -1,4 +1,4 @@
-"""M7 helper: run every gold query and print a short result, so a human can check it.
+﻿"""M7 helper: run every gold query and print a short result, so a human can check it.
 Flags empty results and queries that take long. Uses the READ-ONLY user."""
 import json
 import os
@@ -16,7 +16,8 @@ load_dotenv(ROOT / ".env")
 from executor import run_query  # noqa: E402
 from schema import get_engine  # noqa: E402
 
-questions = json.loads((ROOT / "eval" / "questions.json").read_text(encoding="utf-8"))
+QFILE = sys.argv[1] if len(sys.argv) > 1 else "eval/questions.json"
+questions = json.loads((ROOT / QFILE).read_text(encoding="utf-8"))
 engine = get_engine(os.environ["DB_READONLY_USER"], os.environ["DB_READONLY_PASSWORD"])
 
 counts = {}
@@ -31,3 +32,4 @@ for q in questions:
         print(f"{q['id']} ERROR: {str(exc).splitlines()[0][:100]}")
 print("\ncounts by difficulty:", counts, "| total:", len(questions), "| ids unique:",
       len({q['id'] for q in questions}) == len(questions))
+
