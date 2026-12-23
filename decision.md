@@ -84,3 +84,13 @@ Being able to explain these is the most valuable part of this project in an inte
 - **Rules about the rules:** the questions and gold SQL are not changed after seeing model results, except to fix a proven gold-query bug (recorded here). The prompt may be improved once after the first run (plan, M8), then the second result is reported next to the first.
 - **Known limitations:** 25 questions is a small sample (one question = 4 points); the questions were written by the assistant and the learner, not by independent users; H03 averages over reviews, not over orders (an order with two reviews counts twice).
 
+
+---
+
+## D15. One round of prompt improvement after the first evaluation, and how to report it — DECIDED (2026-12-23)
+- **Evaluation 1 (prompt 119e1f6846, model gemini-3.5-flash-lite, 3 runs each):** main set 25/25 every run (100%); stress set (12 hard questions, frozen in git before the run, commit 9aca17c) 11/12, 10/12, 10/12 = mean 86.1%.
+- **Two repeatable failures:** S02 (3 of 3 runs): "percentage of ALL orders" used an INNER JOIN to reviews, so the denominator only counted orders with a review (57.84 instead of 57.40). S11 (2 of 3 runs): "average days between first and second order" averaged gaps between all later orders instead of first-to-second.
+- **Change (D14 allows one round):** two GENERAL rules in `prompts.py`: (1) the denominator of "percentage of all X" comes from its own subquery; (2) first/second/nth event per person uses `ROW_NUMBER() OVER (PARTITION BY ...)`. No question text or answer was put in the prompt.
+- **Evaluation 2 (prompt dba8c60ccf):** main set 25/25 x3 (no regression); stress set 12/12 x3.
+- **How to report (honest):** the stress "after" score is FITTED: the rules were written from those failures, so 100% there only shows the fixes work for those two patterns. The unbiased accuracy is the pre-tuning result on all 37 questions: 36/37, 35/37, 35/37 = mean 95.5%. A third, untouched set would be needed to measure generalisation of the new rules.
+- **Limits to state:** 37 questions (one question = 2.7 points); questions written by the assistant with the learner, not by independent users; one model (gemini-3.5-flash-lite, chosen because the larger Flash models were overloaded); the earlier 17 tuning questions are not in these numbers.

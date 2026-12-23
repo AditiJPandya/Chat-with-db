@@ -86,3 +86,12 @@ Plain-language record of what we did at each step and why. Read this top to bott
 - **Scoring rules:** fixed before any run, in decision D14 (set-of-rows match, numbers rounded to 2 decimals, labelled failures, three runs, honest split by `notes`).
 - **Honesty:** 8 questions depend on prompt notes (flag `notes: true`); sample is small; questions are not from independent users.
 
+
+## Milestone 8: Evaluation (2026-12-23)
+- **Tool:** `eval/run_eval.py` runs a question file through the real pipeline, scores by D14, labels failures, prints accuracy overall / per difficulty / with-vs-without prompt notes, and saves each run to `eval/results/*.json` with a fingerprint of the prompt and the model name. Usage: `python eval/run_eval.py --tag NAME --runs 3 [--file eval/stress_questions.json]`.
+- **Scorer tests:** `tests/test_eval_compare.py` (10 tests). A test found a real bug: Python says `True == 1.0`, so a boolean answer would have matched a numeric gold. Booleans are now tagged. A negative control (deliberately wrong answers: off by one, wrong table, extra column, SQL error, DROP, refusal) confirmed the scorer fails what it should.
+- **Surprise:** 25/25 on all 3 runs. Instead of celebrating, I checked the scorer (negative control), then wrote a harder 12-question stress set (`eval/stress_questions.json`), froze it in git before running it, and ran it with the unchanged prompt: mean 86.1%.
+- **Error analysis:** two repeatable failure patterns (shrinking denominator through an inner join; averaging all gaps instead of first-to-second). Both are subtle reading-of-the-question errors, not syntax or join mistakes. Easy and medium questions: 100%.
+- **Prompt round and result:** see D15. After: main 100% (no regression), stress 100% (fitted, so optimistic).
+- **Resume number (honest):** about 95% (35.3/37 mean over 3 runs) execution accuracy before the stress-driven fix, on 37 questions across easy/medium/hard.
+- **Tests in repo:** 90 passing.
