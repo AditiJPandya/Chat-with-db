@@ -57,3 +57,10 @@ Plain-language record of what we did at each step and why. Read this top to bott
 - **Tests:** `tests/test_pipeline.py`, 10 tests with a FAKE llm (scripted answers): happy path, Decimal->float, CANNOT_ANSWER skips the DB, unsafe not retried, retry succeeds, exactly one retry, retry also validated, LLM outage reported, empty result, 1000-row cap. Total 66 tests.
 - **Design points:** the app uses only the READ-ONLY user (also in try_question.py and tune.py); dependency injection (`llm=` parameter) makes the pipeline testable without Gemini.
 - **Real run:** states / revenue-by-category correct; weather and "Delete all orders" both answered CANNOT_ANSWER by the model.
+
+## Milestone 6a: Streamlit basics (2026-12-23)
+- **What:** `app.py` (project root): question form, Ask button, results table (`st.dataframe`), generated SQL in an expander, a message per pipeline status (ok / empty / cannot_answer = info, unsafe and llm_error = warning, db_error = error).
+- **Streamlit rerun model:** the script runs top to bottom on EVERY interaction. `st.cache_resource` loads the engine + schema once; `st.session_state["result"]` keeps the last answer across reruns; `st.form` makes Enter submit and avoids reruns per keystroke.
+- **Startup failure:** if PostgreSQL is down, the app shows "Could not connect to the database" and stops instead of a stack trace.
+- **Tested without a browser:** Streamlit's `AppTest` ran a real question (5-row table, SQL expander) and the off-topic question (info box, no table); the real server answered `/_stcore/health` with 200.
+- **Run it:** `.\.venv\Scripts\streamlit run app.py` (or `python -m streamlit run app.py`) from the project root.
